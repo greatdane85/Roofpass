@@ -1,0 +1,23 @@
+# RoofPass web service. SQLite and uploads live on a persistent disk because
+# Render's filesystem is otherwise wiped on every restart. Disks require a
+# paid web service and keep the service on one instance.
+services:
+  - type: web
+    name: roofpass
+    runtime: node
+    plan: starter
+    region: ohio
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.22.0"
+      - key: ROOFPASS_DB
+        value: /var/roofpass/roofpass.sqlite
+      - key: ROOFPASS_UPLOADS
+        value: /var/roofpass/uploads
+    disk:
+      name: roofpass-data
+      mountPath: /var/roofpass
+      sizeGB: 1
