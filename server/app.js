@@ -27,6 +27,7 @@ import {
   submitInspection,
 } from './db.js';
 import { CHECKLIST, GRADE_THRESHOLDS, RATING_POINTS, groupChecklist } from './grade.js';
+import { resolveDataPaths } from './paths.js';
 import { certificatePdf } from './pdf.js';
 import { bookingWindows } from './windows.js';
 
@@ -50,8 +51,12 @@ function homeId(value) {
 }
 
 export function createApp(options = {}) {
-  const dbPath = options.dbPath || process.env.ROOFPASS_DB || path.join(rootDir, 'data', 'roofpass.sqlite');
-  const uploadsDir = options.uploadsDir || process.env.ROOFPASS_UPLOADS || path.join(rootDir, 'data', 'uploads');
+  const { dataDir, dbPath, uploadsDir } = resolveDataPaths({
+    rootDir,
+    dataDir: options.dataDir,
+    dbPath: options.dbPath,
+    uploadsDir: options.uploadsDir,
+  });
   const distDir = path.join(rootDir, 'dist');
   fs.mkdirSync(uploadsDir, { recursive: true });
   const db = openDatabase(dbPath);
@@ -82,6 +87,7 @@ export function createApp(options = {}) {
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.locals.db = db;
+  app.locals.dataDir = dataDir;
   app.locals.uploadsDir = uploadsDir;
 
   app.use((_req, res, next) => {

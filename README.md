@@ -31,14 +31,16 @@ Open http://localhost:8787
 
 ## Data
 
-- SQLite file: `data/roofpass.sqlite` (`ROOFPASS_DB`)
-- Uploads: `data/uploads` (`ROOFPASS_UPLOADS`)
+With `DATA_DIR` unset, the app uses `./data` next to this project:
 
-Photos are stored with `multer`. Health check: `GET /api/health`.
+- SQLite file: `data/roofpass.sqlite`
+- Uploads: `data/uploads`
+
+Set `DATA_DIR` to keep both somewhere else. Photos are stored with `multer`. Health check: `GET /api/health`.
 
 ## Render
 
-`render.yaml` is a web service with health check `/api/health`. SQLite and uploads sit on a persistent disk at `/var/roofpass` because Render’s filesystem is otherwise wiped on restart. A disk requires a paid instance and keeps the service on one machine. The disk is not available during the build.
+`render.yaml` is a free Node 22 web service. It does not mount a disk. `DATA_DIR` is left unset, so the service uses `./data`. Render clears that directory on every deploy, restart, and spin-down, and the demo seed comes back on the next start. Free web services also sleep after 15 minutes without traffic.
 
 Build: `npm ci --include=dev && npm run build`  
 Start: `npm start`

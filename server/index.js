@@ -4,6 +4,7 @@ const port = Number(process.env.PORT || 8787);
 const app = createApp();
 const server = app.listen(port, '0.0.0.0', () => {
   console.log(`RoofPass listening on 0.0.0.0:${port}`);
+  console.log(`RoofPass data ${app.locals.dataDir}`);
 });
 
 function shutdown() {
